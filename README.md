@@ -4,14 +4,16 @@
 it by watching an AprilTag on the Go2's back. The robots share no link: the bed sees only the tag, and the Go2 sees
 only the bed in its LiDAR. The Go2 stops for people in its path and waits for the bed if it falls behind.**
 
-The Go2 runs a navigation stack adapted from my earlier work on a physical Go2 (KISS-ICP, SLAM Toolbox, Nav2, YOLO
-wait-and-replan), set up here for a hospital's long corridors. The bed and the hospital come from my
+The Go2 runs a navigation stack adapted from my master's thesis work on a physical Go2 (KISS-ICP, SLAM Toolbox,
+Nav2, YOLO wait-and-replan; see [Background](#background-the-real-robots-masters-thesis)), set up here for a
+hospital's long corridors. The bed and the hospital come from my
 [autonomous hospital bed](https://github.com/Das2905/autonomous-hospital-bed) project and my CAD models. The bed
 follows the Go2 with a camera-only AprilTag follower. Simulated in **Gazebo Harmonic** with **ROS 2 Jazzy**,
 **Nav2** and **RViz**.
 
 > **Simulation only.** Every result in this repository comes from the simulation. My real-robot work (a physical
-> Unitree Go2 EDU leading a physical NVIDIA JetBot) is summarised on my [GitHub profile](https://github.com/Das2905).
+> Unitree Go2 EDU leading a physical NVIDIA JetBot) is summarised under
+> [Background](#background-the-real-robots-masters-thesis) below.
 
 ![ROS 2 Jazzy](https://img.shields.io/badge/ROS_2-Jazzy-22314E?logo=ros)
 ![Nav2](https://img.shields.io/badge/Nav2-1.3-1A73E8)
@@ -39,6 +41,44 @@ follows the Go2 with a camera-only AprilTag follower. Simulated in **Gazebo Harm
     <td align="center"><sub>Passing a patient and a parked wheelchair</sub></td>
   </tr>
 </table>
+
+---
+
+## Background: the real robots (master's thesis)
+
+**Real hardware** · *Master's thesis (2026), FAU Erlangen-Nürnberg, Institute for Factory Automation and Production
+Systems (FAPS)*. Neither its code nor its results are part of this repository: everything below this section is
+simulation.
+
+In the thesis a sensor-rich quadruped guides a sensor-light robot that follows it by vision alone, with no
+communication between the robots. Built and tested on real hardware: a physical **Unitree Go2 EDU** leading a
+physical **NVIDIA JetBot**.
+
+**Leader: Unitree Go2 EDU**
+- Designed the sensor mount and the AprilTag marker in Fusion 360 and 3D-printed them; wired a Hesai XT16 LiDAR,
+  a RealSense D435i and a Jetson Orin NX, and checked payload and centre of gravity.
+- Built the mapping and navigation pipeline in ROS 2: KISS-ICP LiDAR odometry, SLAM Toolbox (mapping and
+  localization), Nav2 with NavFn (A*) and Regulated Pure Pursuit, layered costmaps from LiDAR and depth.
+- People detection: YOLOv8n on the Jetson GPU turns detections plus depth into 3D obstacles for the costmaps;
+  a wait-and-replan node stops the robot when a person blocks its path, waits, then replans.
+- Auto-localization: scan-to-map matching sets the start pose by itself and turns the robot when the match is
+  ambiguous, so no manual pose setting is needed.
+- A bridge from Nav2's velocity commands to the Go2's Sport API.
+
+**Follower: NVIDIA JetBot (one camera, nothing else)**
+- Follows the AprilTag on the Go2's back: speed from the tag's size, steering from its position in the image,
+  with deadbands, forward-only motion and a stop when the tag is lost.
+- Made tag detection reliable through a marker redesign and image preprocessing.
+
+**Integration and testing**
+- Networking between the robot, the Jetson and a workstation (WSL2, CycloneDDS, QoS across ROS 2 Foxy and
+  Humble); remote access and visualisation (RViz2, Foxglove); Docker.
+- Tested the real Go2 and the real JetBot together indoors, from A to B around obstacles, and documented the
+  limits: tag loss in sharp turns, no obstacle avoidance on the follower, few test runs.
+
+**What this simulation adds:** a hospital instead of a lab, an autonomous hospital bed instead of the JetBot,
+corridor-length settings for KISS-ICP and SLAM Toolbox, the convoy pacer and arc corners, and logged runs measured
+against Gazebo's true poses.
 
 ---
 
