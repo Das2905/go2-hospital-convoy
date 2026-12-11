@@ -10,6 +10,9 @@ wait-and-replan), set up here for a hospital's long corridors. The bed and the h
 follows the Go2 with a camera-only AprilTag follower. Simulated in **Gazebo Harmonic** with **ROS 2 Jazzy**,
 **Nav2** and **RViz**.
 
+> **Simulation only.** Every result in this repository comes from the simulation. My real-robot work (a physical
+> Unitree Go2 EDU leading a physical NVIDIA JetBot) is summarised on my [GitHub profile](https://github.com/Das2905).
+
 ![ROS 2 Jazzy](https://img.shields.io/badge/ROS_2-Jazzy-22314E?logo=ros)
 ![Nav2](https://img.shields.io/badge/Nav2-1.3-1A73E8)
 ![Gazebo Harmonic](https://img.shields.io/badge/Gazebo-Harmonic-F58113)
