@@ -1,0 +1,7 @@
+Pose statistics (Sim) — mapping_poses_rooms.csv
+duration 1897 s sim, true path length 672.7 m
+
+KISS-ICP odometry (/odom): final error 0.92 m = 0.14 % of path, max 6.05 m
+SLAM map pose (TF map->base_link): RMS 0.13 m, median 0.10 m, p95 0.22 m, max 0.41 m, final 0.01 m
+SLAM map yaw error: median 0.22 deg, max 18.82 deg
+(map pose compared with the truth at the stamp of its TF; SLAM Toolbox's lag behind the clock: median 0.08 s, p95 0.98 s, max 2.78 s)

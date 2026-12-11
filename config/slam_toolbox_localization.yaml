@@ -1,0 +1,52 @@
+# SLAM Toolbox, localization on the saved map (launch/leader.launch.py mode:=navigation): scan range 25 m. Nav2 gets
+# its map from the saved file (nav2_map_server), so SLAM Toolbox's own grid is rebuilt only hourly (env LOC_MAP_UPDATE):
+# rebuilding it from the full-range graph held scan processing for seconds. transform_timeout 3 s: SLAM Toolbox stamps
+# map->odom at the last scan plus this, a margin for a slow scan update. map_file_name is set by the launch file.
+slam_toolbox:
+  ros__parameters:
+    use_sim_time: true
+    mode: localization
+    map_file_name: "maps/hospital_go2"
+    map_start_pose: [0.0, 0.0, 0.0]
+    map_start_at_dock: false
+    map_frame: map
+    odom_frame: odom
+    base_frame: base_link
+    scan_topic: /scan
+    solver_plugin: solver_plugins::CeresSolver
+    ceres_linear_solver: SPARSE_NORMAL_CHOLESKY
+    ceres_preconditioner: SCHUR_JACOBI
+    ceres_trust_strategy: LEVENBERG_MARQUARDT
+    ceres_dogleg_type: TRADITIONAL_DOGLEG
+    ceres_loss_function: None
+    ceres_num_threads: 4
+    resolution: 0.04
+    max_laser_range: 25.0
+    minimum_time_interval: 0.2
+    transform_timeout: 3.0
+    minimum_travel_distance: 0.12
+    minimum_travel_heading: 0.15
+    scan_buffer_size: 10
+    scan_buffer_maximum_scan_distance: 3.0
+    link_match_minimum_response_fine: 0.2
+    link_scan_maximum_distance: 1.5
+    correlation_search_space_dimension: 0.5
+    correlation_search_space_resolution: 0.01
+    correlation_search_space_smear_deviation: 0.1
+    loop_search_space_dimension: 3.0
+    loop_search_space_resolution: 0.05
+    loop_search_space_smear_deviation: 0.03
+    loop_search_maximum_distance: 3.0
+    distance_variance_penalty: 0.5
+    angle_variance_penalty: 1.0
+    fine_search_angle_offset: 0.00349
+    coarse_search_angle_offset: 0.349
+    coarse_angle_resolution: 0.0349
+    map_update_interval: 3600.0
+    use_scan_matching: true
+    use_scan_barycenter: true
+    use_response_expansion: true
+    enable_interactive_mode: false
+    tf_buffer_duration: 30.0
+    throttle_scans: 1
+    stack_size_to_use: 40000000

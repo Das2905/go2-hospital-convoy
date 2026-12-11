@@ -1,0 +1,24 @@
+Convoy evaluation (Sim) — ward_36, mission ward_36
+233 s sim, Go2 walked 61.9 m
+
+Convoy gap (true):
+  Go2 tag face -> bed bumper     min 0.78  mean 1.53  max 1.64 m
+  Go2 outline  -> bed outline    min 0.56  mean 1.27  max 1.40 m
+Clearance to walls / fixtures (true outlines, scan plane):
+  Go2  min 0.84  mean 2.43  max 2.87 m
+  bed  min 0.49  mean 1.95  max 2.49 m
+People (circle r 0.25 m) — closest approach:
+  doctor_oncoming   Go2 1.81 m (t 131 s), bed 1.88 m (t 132 s)
+  visitor_cross     Go2 1.49 m (t 226 s), bed 1.58 m (t 228 s)
+Placed equipment — closest approach:
+  wheelchair_1      Go2 1.81 m, bed 1.33 m
+  parked_bed_1      Go2 1.69 m, bed 1.45 m
+
+Bed follower (Sim):
+  frames 3524 over 233 s (15.2 Hz)
+  detection rate 99.0 %  (adaptive fallback 19 frames)
+  w: mean 36.8 px, std 3.3 px (set point 44 px)
+  centre offset RMS 0.111
+  losses 2, recoveries 2, longest gap 2.24 s
+  guard-stopped frames 0
+  metric range f*s/w vs true camera-to-tag distance: bias +0.126 m, RMS 0.233 m

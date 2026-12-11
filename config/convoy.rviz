@@ -1,0 +1,118 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+    Help Height: 0
+    Property Tree Widget:
+      Expanded: ~
+      Splitter Ratio: 0.55
+Visualization Manager:
+  Class: ""
+  Global Options:
+    Background Color: 38; 40; 44
+    Fixed Frame: map
+    Frame Rate: 20
+  Displays:
+    - Class: rviz_default_plugins/Map
+      Name: Map (Go2 SLAM)
+      Enabled: true
+      Topic: {Value: /map, Durability Policy: Transient Local, Reliability Policy: Reliable, Depth: 1}
+      Color Scheme: map
+      Alpha: 1
+    - Class: rviz_default_plugins/Map
+      Name: Global costmap
+      Enabled: true
+      Topic: {Value: /global_costmap/costmap, Durability Policy: Volatile, Reliability Policy: Reliable, Depth: 1}
+      Color Scheme: costmap
+      Alpha: 0.35
+    - Class: rviz_default_plugins/Map
+      Name: Local costmap
+      Enabled: true
+      Topic: {Value: /local_costmap/costmap, Durability Policy: Volatile, Reliability Policy: Reliable, Depth: 1}
+      Color Scheme: costmap
+      Alpha: 0.6
+    - Class: rviz_default_plugins/Path
+      Name: Plan
+      Enabled: true
+      Topic: {Value: /plan, Durability Policy: Volatile, Reliability Policy: Reliable, Depth: 5}
+      Color: 25; 255; 120
+      Line Style: Billboards
+      Line Width: 0.05
+    - Class: rviz_default_plugins/LaserScan
+      Name: Go2 scan (XT16 -> 2D)
+      Enabled: true
+      Topic: {Value: /scan, Durability Policy: Volatile, Reliability Policy: Reliable, Depth: 5}
+      Color Transformer: FlatColor
+      Color: 255; 70; 70
+      Size (m): 0.05
+      Style: Flat Squares
+    - Class: rviz_default_plugins/PointCloud2
+      Name: Go2 XT16 cloud (KISS-ICP frame)
+      Enabled: true
+      Topic: {Value: /kiss/frame, Durability Policy: Volatile, Reliability Policy: Best Effort, Depth: 5}
+      Color Transformer: AxisColor
+      Axis: Z
+      Size (m): 0.03
+      Style: Points
+      Alpha: 0.6
+    - Class: rviz_default_plugins/PointCloud2
+      Name: YOLO people / furniture
+      Enabled: true
+      Topic: {Value: /yolo/human_obstacles, Durability Policy: Volatile, Reliability Policy: Best Effort, Depth: 5}
+      Color Transformer: FlatColor
+      Color: 255; 200; 0
+      Size (m): 0.06
+      Style: Flat Squares
+    - Class: rviz_default_plugins/RobotModel
+      Name: Go2
+      Enabled: true
+      Description Source: Topic
+      Description Topic: {Value: /robot_description, Durability Policy: Transient Local, Reliability Policy: Reliable, Depth: 1}
+      TF Prefix: ""
+    - Class: rviz_default_plugins/RobotModel
+      Name: Hospital bed
+      Enabled: true
+      Description Source: Topic
+      Description Topic: {Value: /bed/robot_description, Durability Policy: Transient Local, Reliability Policy: Reliable, Depth: 1}
+      TF Prefix: bed
+    - Class: rviz_default_plugins/LaserScan
+      Name: Bed LiDAR front
+      Enabled: true
+      Topic: {Value: /bed/lidar_front/scan, Durability Policy: Volatile, Reliability Policy: Best Effort, Depth: 5}
+      Color Transformer: FlatColor
+      Color: 80; 160; 255
+      Size (m): 0.04
+      Style: Flat Squares
+    - Class: rviz_default_plugins/LaserScan
+      Name: Bed LiDAR rear
+      Enabled: true
+      Topic: {Value: /bed/lidar_rear/scan, Durability Policy: Volatile, Reliability Policy: Best Effort, Depth: 5}
+      Color Transformer: FlatColor
+      Color: 80; 160; 255
+      Size (m): 0.04
+      Style: Flat Squares
+    - Class: rviz_default_plugins/Image
+      Name: Bed follow camera
+      Enabled: true
+      Topic: {Value: /bed/follow_camera/image, Durability Policy: Volatile, Reliability Policy: Best Effort, Depth: 1}
+    - Class: rviz_default_plugins/Image
+      Name: Go2 D435i + YOLO
+      Enabled: true
+      Topic: {Value: /yolo/debug_image, Durability Policy: Volatile, Reliability Policy: Reliable, Depth: 1}
+  Tools:
+    - Class: rviz_default_plugins/Interact
+    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/SetGoal
+      Topic: {Value: /rviz_goal_pose}
+    - Class: rviz_default_plugins/SetInitialPose
+      Topic: {Value: /initialpose}
+  Views:
+    Current:
+      Class: rviz_default_plugins/TopDownOrtho
+      Name: Current View
+      Scale: 18
+      X: -20
+      Y: 0
+      Target Frame: base_link
+Window Geometry:
+  Width: 1600
+  Height: 900

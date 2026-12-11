@@ -1,0 +1,8 @@
+KISS-ICP on a straight 21.37 m walk along the main corridor (Sim, 592 clouds; tools/kiss_corridor_test.py)
+variant                                              estimate  error
+voxel 0.1 only                                         8.29 m   13.08 m (61.2 %)
+voxel 0.1 + floor/ceiling removed                     16.97 m    4.40 m (20.6 %)
+voxel 0.1 + floor/ceiling removed + prior (in use)    21.01 m    0.36 m (1.7 %)
+voxel 0.2 + floor/ceiling removed + odometry prior    20.25 m    1.12 m (5.2 %)
+in use, with max_range 30 m                           21.18 m    0.19 m (0.9 %)
+odometry prior: true motion +3 % scale, 3 mm noise per frame (the simulated built-in odometry's error model)

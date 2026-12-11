@@ -1,0 +1,24 @@
+Navigation statistics (Sim) — ward_36, mission ward_36
+233 s, true path 61.9 m, goal re-sends after a Nav2 abort: 0
+legs: out of the bed store ok 19 s, main corridor west ok 76 s, into the cross corridor ok 51 s, into the north corridor ok 34 s, bed to room 36's door ok 25 s
+
+Localization (SLAM Toolbox map pose vs truth):
+  walking  RMS 90 mm, p95 143 mm, max 180 mm  (n 1061)
+  standing RMS 71 mm, p95 126 mm, max 126 mm  (n 90)
+  TF lag of the map pose: median 0.10 s, max 0.10 s
+Path tracking (true pose to Nav2's plan, walking): RMS 61 mm, p95 114 mm, max 356 mm
+Goals (true position; arrival = the mission's own localization within 0.35 m; 'through' = a corner-arc point:
+       the next goal is given 1.0 m before it, so the Go2 never reaches it by design):
+   1 world (58.10, 1.00):  19.4 s, at arrival  332 mm, closest    3 mm, re-sends 0
+   2 world (50.00, -0.50):  29.9 s, at arrival  311 mm, closest  119 mm, re-sends 0
+   3 world (36.00, -0.50):  46.3 s, at arrival  240 mm, closest   24 mm, re-sends 0
+   4 world (31.45, -0.50):  12.6 s, at arrival  857 mm, closest  893 mm, re-sends 0  through
+   5 world (29.45, 0.04):   7.1 s, at arrival  909 mm, closest  918 mm, re-sends 0  through
+   6 world (27.99, 1.50):   7.2 s, at arrival  939 mm, closest  957 mm, re-sends 0  through
+   7 world (27.45, 3.50):   7.2 s, at arrival 1023 mm, closest 1032 mm, re-sends 0  through
+   8 world (27.45, 8.00):  17.1 s, at arrival  404 mm, closest   96 mm, re-sends 0
+   9 world (27.45, 11.70):   9.6 s, at arrival 1040 mm, closest 1046 mm, re-sends 0  through
+  10 world (27.99, 13.70):   7.1 s, at arrival 1105 mm, closest 1142 mm, re-sends 0  through
+  11 world (29.45, 15.16):   7.0 s, at arrival 1134 mm, closest 1172 mm, re-sends 0  through
+  12 world (31.45, 15.70):   9.7 s, at arrival  360 mm, closest   55 mm, re-sends 0
+  13 world (39.13, 15.70):  24.8 s, at arrival  387 mm, closest   62 mm, re-sends 0

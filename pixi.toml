@@ -1,0 +1,35 @@
+# ROS 2 Jazzy (RoboStack) + Nav2 + SLAM Toolbox + Gazebo Harmonic: Unitree Go2 leader + hospital bed follower.
+# Everything (Gazebo included) comes from this one environment.
+#   pixi install            (project-local: delete .pixi/ to remove it)
+#   pixi run <command>      or   ./run.sh <command>
+[workspace]
+name = "go2-hospital-convoy"
+channels = ["robostack-jazzy", "conda-forge"]
+platforms = ["osx-arm64"]
+
+[dependencies]
+python = "3.12.*"
+ros-jazzy-ros-base = "*"
+ros-jazzy-xacro = "*"
+ros-jazzy-robot-state-publisher = "*"
+ros-jazzy-ros-gz = "*"
+ros-jazzy-rviz2 = "*"
+ros-jazzy-nav2-bringup = "*"
+ros-jazzy-nav2-collision-monitor = "*"
+ros-jazzy-nav2-mppi-controller = "*"
+ros-jazzy-nav2-smac-planner = "*"
+ros-jazzy-slam-toolbox = "*"
+ros-jazzy-apriltag-ros = "*"
+ros-jazzy-laser-filters = "*"
+ros-jazzy-pointcloud-to-laserscan = "*"
+ros-jazzy-vision-msgs = "*"
+ros-jazzy-tf-transformations = "*"
+colcon-common-extensions = "*"
+numpy = "*"
+scipy = "*"
+py-opencv = "*"
+pillow = "*"
+
+[pypi-dependencies]
+kiss-icp = "==1.3.0"            # LiDAR odometry: no ROS 2 package for macOS, so a small node wraps it
+pupil-apriltags = "*"             # AprilTag tag36h11 detector for the follower (AprilTag 3)

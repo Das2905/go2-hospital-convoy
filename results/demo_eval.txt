@@ -1,0 +1,25 @@
+Convoy evaluation (Sim) — demo, mission ct_mri
+203 s sim, Go2 walked 49.6 m
+
+Convoy gap (true):
+  Go2 tag face -> bed bumper     min 0.50  mean 1.52  max 1.64 m
+  Go2 outline  -> bed outline    min 0.33  mean 1.27  max 1.41 m
+Clearance to walls / fixtures (true outlines, scan plane):
+  Go2  min 0.84  mean 2.34  max 3.91 m
+  bed  min 0.49  mean 1.95  max 3.16 m
+People (circle r 0.25 m) — closest approach:
+  doctor_oncoming   Go2 1.87 m (t 149 s), bed 1.93 m (t 151 s)
+  nurse_crossing    Go2 1.84 m (t 186 s), bed 1.72 m (t 239 s)
+  patient_slow      Go2 1.20 m (t 213 s), bed 0.67 m (t 217 s)
+Placed equipment — closest approach:
+  wheelchair_1      Go2 2.01 m, bed 1.73 m
+  parked_bed_1      Go2 1.80 m, bed 1.34 m
+
+Bed follower (Sim):
+  frames 3077 over 203 s (15.2 Hz)
+  detection rate 100.0 %  (adaptive fallback 1 frames)
+  w: mean 37.8 px, std 5.8 px (set point 44 px)
+  centre offset RMS 0.110
+  losses 0, recoveries 0, longest gap 0.00 s
+  guard-stopped frames 22
+  metric range f*s/w vs true camera-to-tag distance: bias +0.161 m, RMS 0.279 m

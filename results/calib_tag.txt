@@ -1,0 +1,19 @@
+Tag size vs distance — follow camera, tag36h11 120 mm (Calc: pinhole; Sim: measured in Gazebo)
+f = 476.6 px; set point 44 px <=> 1.30 m, too close 79 px <=> 0.72 m, full speed below 27 px <=> beyond 2.12 m (Calc)
+
+  d [m]   w Calc [px]   w Sim [px]   detected   range f*s/w [m] (Sim)
+   0.60       95.3         95.0       100 %     0.602
+   0.80       71.5         71.3       100 %     0.803
+   1.00       57.2         56.8       100 %     1.007
+   1.15       49.7         49.4       100 %     1.158
+   1.30       44.0         43.6       100 %     1.312
+   1.50       38.1         37.9       100 %     1.508
+   1.80       31.8         31.3       100 %     1.826
+   2.10       27.2         26.7       100 %     2.140
+   2.50       22.9         22.4       100 %     2.557
+   3.00       19.1         18.8       100 %     3.043
+   3.50       16.3         16.5       100 %     3.474
+   4.00       14.3         14.6       100 %     3.923
+   5.00       11.4         12.0       100 %     4.762
+
+range error (Sim): mean -0.010 m, max |e| 0.238 m

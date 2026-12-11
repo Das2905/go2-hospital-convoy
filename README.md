@@ -1,0 +1,234 @@
+# Go2 Hospital Convoy: a Quadruped Leads an Autonomous Hospital Bed by AprilTag
+
+**A Unitree Go2 walks through a hospital imaging department on a LiDAR map, and an autonomous hospital bed follows
+it by watching an AprilTag on the Go2's back. The robots share no link: the bed sees only the tag, and the Go2 sees
+only the bed in its LiDAR. The Go2 stops for people in its path and waits for the bed if it falls behind.**
+
+The Go2 runs a navigation stack adapted from my earlier work on a physical Go2 (KISS-ICP, SLAM Toolbox, Nav2, YOLO
+wait-and-replan), set up here for a hospital's long corridors. The bed and the hospital come from my
+[autonomous hospital bed](https://github.com/Das2905/autonomous-hospital-bed) project and my CAD models. The bed
+follows the Go2 with a camera-only AprilTag follower. Simulated in **Gazebo Harmonic** with **ROS 2 Jazzy**,
+**Nav2** and **RViz**.
+
+![ROS 2 Jazzy](https://img.shields.io/badge/ROS_2-Jazzy-22314E?logo=ros)
+![Nav2](https://img.shields.io/badge/Nav2-1.3-1A73E8)
+![Gazebo Harmonic](https://img.shields.io/badge/Gazebo-Harmonic-F58113)
+![SLAM Toolbox](https://img.shields.io/badge/SLAM_Toolbox-2.8-555555)
+![KISS-ICP](https://img.shields.io/badge/KISS--ICP-1.3-555555)
+![AprilTag](https://img.shields.io/badge/AprilTag-36h11-555555)
+![YOLOv8n](https://img.shields.io/badge/YOLOv8n-ONNX-00A67E)
+![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+![License: MIT](https://img.shields.io/badge/License-MIT-green)
+
+<p align="center">
+  <img src="docs/media/demo.gif" width="100%" alt="A nurse steps into the main corridor ahead of the Go2; YOLO finds her, the Go2 stops and waits while the bed holds its distance behind, then the convoy walks on; the bed's camera view with the tag, the Go2's YOLO view, the floor plan, the convoy gap and both speeds are shown beside it">
+</p>
+
+<table>
+  <tr>
+    <td width="33%"><img src="docs/media/store_exit.jpg" alt="The Go2 leads the bed out of the bed store through its 2.0 m door; the bed's camera sees the tag on the Go2's mast at 35 px"></td>
+    <td width="33%"><img src="docs/media/person_stop.jpg" alt="A nurse stands in the Go2's path: YOLO has found her, the Go2 has stopped (wait-and-replan) and the bed has slowed behind it"></td>
+    <td width="33%"><img src="docs/media/patient_pass.jpg" alt="A slow patient walks past the bed's side 0.7 m away, with a wheelchair parked against the wall ahead"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Out of the bed store, following the tag</sub></td>
+    <td align="center"><sub>A nurse in the Go2's path: stop, wait, replan</sub></td>
+    <td align="center"><sub>Passing a patient and a parked wheelchair</sub></td>
+  </tr>
+</table>
+
+---
+
+## Sim and Calc
+
+Every number says where it comes from:
+
+| Label | Meaning |
+|---|---|
+| **Sim** | Measured in this simulation against Gazebo's true poses, which no robot reads. |
+| **Calc** | Computed, e.g. a tag's size in pixels from the camera's focal length. |
+
+## Results
+
+Four logged convoy runs (`tools/run_mission.sh`; every run's output is in [`results/`](results)), 49–62 m each, with people and equipment in all but the
+first:
+
+| Run | Route | Legs | Tag detection | Tag losses (longest) | Closest gap, tag to bumper | Bed's closest wall | Closest person to the bed |
+|---|---|---|---|---|---|---|---|
+| `ct_mri_clean` | store → CT → MRI, no traffic | 4 / 4 | 98.7 % | 2 (2.3 s) | 0.81 m | 0.49 m | – |
+| `ct_mri_traffic` | the same, with doctor, nurse, patient, wheelchair, parked bed | 4 / 4 | 99.7 % | 4 (0.4 s) | 0.54 m | 0.49 m | 1.13 m |
+| `ward_36` | store → two 90° junctions → ward 36, with traffic | 5 / 5 | 99.0 % | 2 (2.2 s) | 0.78 m | 0.49 m | 1.58 m |
+| `ward_36_side` | the same, mast with three tags | 5 / 5 | 100 % | 0 | 0.65 m | 0.48 m | 1.42 m |
+
+All four ran on the current map (below), and no goal had to be sent twice. The closest gaps came in turns, mostly
+the one out of the bed store: the Go2 turns west right in front of the bed, which is still in the store's door.
+The same turn caused the two longer tag losses (2.2 and 2.3 s): the tag on the Go2's back turns edge-on to the
+bed's camera, and the follower's search finds it again. Over each whole run the mean gap was 1.28–1.54 m. The bed's
+closest wall, 0.48–0.49 m, is its pass through the bed store's 2.0 m door. In the traffic run a nurse stepped into
+the Go2's path and stood there. YOLO saw her, the Go2 stopped, waited 5 s and replanned around her (the
+wait-and-replan node), twice. The Go2 alone also walked into X-ray room 42 through its 1.4 m door, into the CT room
+and out of both (`go2_imaging`, 6 / 6 legs). Leaving room 42, Nav2 gave up on one goal short of the corridor and the
+mission sent it again, the only re-send in all five runs.
+`results/demo_*` belongs to the video above. It was recorded on the first map, which had the corridors but not
+the rooms (100 % detection, no tag loss, closest gap 0.50 m).
+
+### The Go2's map
+
+The simulated operator walks the Go2 through every corridor and into every room while SLAM Toolbox maps, as an
+operator would with the real robot. Map 3 is the one in use: every room, wall corner and door opening of the CAD is in it, with
+the walls 4.1 cm from the CAD on average and 1.9 % of the building's inside left unknown, mostly behind equipment
+(Sim, [`results/map_check.txt`](results/map_check.txt), [map against the CAD](results/map_vs_truth.png)). Maps 1 and
+2 were wrong by up to 0.5 m because the 2D scan was capped at 10 m; [How it works](docs/HOW_IT_WORKS.md) explains why.
+
+<p align="center"><img src="docs/media/map_before_after.png" width="100%" alt="Three SLAM maps of the hospital, north up: corridors only, every room with the scan capped at 10 m, and every room with the full-range scan, which shows every room and wall corner"></p>
+
+### Calibration of the bed's camera (Calc vs Sim)
+
+`tools/calib_tag.py` measures the tag's size at known distances in Gazebo: it places the bed behind the standing Go2
+and runs the follower's own detector.
+
+| Distance | 0.72 m | 1.00 m | 1.30 m | 2.10 m | 3.00 m | 5.00 m |
+|---|---|---|---|---|---|---|
+| Tag size, Calc (f 476.6 px, 120 mm tag) | 79 px | 57.2 px | 44.0 px | 27.2 px | 19.1 px | 11.4 px |
+| Tag size, Sim | – | 56.8 px | 43.6 px | 26.7 px | 18.8 px | 12.0 px |
+
+Detection was 100 % at every distance from 0.6 to 5 m. So the follower's 44 px set point means 1.30 m from camera to tag
+on this bed.
+
+---
+
+## How it works
+
+```
+                    Go2 (leader)                                                bed (follower)
+ XT16 LiDAR ─► KISS-ICP ─► 2D scan ─► SLAM Toolbox localization ─► Nav2          foot-end camera
+ D435i ─► YOLOv8n + depth ─► people in path ─► wait 5 s and replan    │                 │
+                                                                      ▼                 ▼
+          XT16 cloud, rear sector ─► convoy pacer: slow / wait for the bed     AprilTag 36h11
+                                                                      │        size + offset
+                                                          Sport API Move       │
+                                                                      ▼        ▼
+                                                                Go2 ═══ tag ═══ follower law ─► bed drive
+                                                                                LiDAR guard (0.45 m) ─┘
+```
+
+1. **The Go2.** Unitree's go2_description model, with the Hesai XT16, the D435i and my 3D-printed marker mast. Its
+   software: KISS-ICP LiDAR odometry, a 2D scan, SLAM Toolbox (one mapping walk, then localization), Nav2 with NavFn
+   and Regulated Pure Pursuit at 0.30 m/s, YOLOv8n with depth for people and furniture, the wait-and-replan node, the
+   approach-goal wrapper and the cmd_vel to Sport API bridge.
+2. **The bed follows the tag.** Tag size `sqrt(quad area)` against the 44 px set point gives the speed, and the image
+   offset gives the steering, with deadbands and a short lost-tag coast. Three additions, each switchable: a search
+   turn after a loss, a LiDAR stop for anything within 0.45 m of the bumper, and a metric range from the tag size.
+3. **The Go2 waits for the bed.** A leader that walks its route whatever the follower does leaves a follower that has
+   lost the tag behind. Here the Go2 finds the bed in its own LiDAR cloud, behind it: it slows beyond 1.9 m, stops
+   beyond 3.1 m, and raises an alarm after 30 s. It never walks away from a patient's bed.
+4. **Corners as arcs.** A tag follower cuts every corner. When the Go2 crossed a junction diagonally, the bed hit
+   the wall corner. When it turned on the spot, the tag turned away and the bed never found it again. The Go2 now
+   walks each junction as one 4 m radius arc, so a follower 2.6 m behind settles on a 3.0 m radius, about 1 m clear of
+   the corner (Calc).
+
+The full explanation, with every parameter, is in **[docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md)**.
+
+### Design decisions, and why
+
+| Change | Why |
+|---|---|
+| Legs animated, body moved by a velocity controller (the Sport API's Move) | No legged physics: the Go2's own locomotion controller is a black box on the real robot too. The simulated Sport API copies the real one's behaviour (short-lived set points, the gait's minimum speeds, lag) |
+| KISS-ICP: floor and ceiling removed, voxel 0.1 m, leg odometry as the motion prior | A 55 m corridor gives ICP nothing along its length. On a 21.4 m corridor walk, voxel 0.1 alone was 61 % short, with floor and ceiling removed 21 %, with the leg-odometry prior 1.7 % (Sim, [`results/kiss_corridor.txt`](results/kiss_corridor.txt)) |
+| SLAM Toolbox: scan from the whole LiDAR cloud, 60 m range for mapping and 25 m for localization, map updates every 10 s while mapping, Nav2's map served from the saved file during navigation, 3 m loop-search window | KISS-ICP cuts its own cloud at 10 m, so a scan made from it sees only the side walls in a corridor and the map came out 2.3 % short. Rebuilding a hospital-sized map stalled scan processing (with the every-room map, enough for Nav2 to abort goals), and an 8 m window snapped matches 2.6 m along the self-similar corridors |
+| Nav2 starts after `auto_localize` | Costmaps that start before localization never publish |
+| The follower drives a 160 kg, 2.14 m bed | The law's two wheel commands become forward and turning speed |
+| Convoy pacer, arc corners, mission re-sends | See above |
+
+---
+
+## Run it
+
+Tested on macOS (Apple Silicon). ROS 2 Jazzy, Nav2, SLAM Toolbox and Gazebo Harmonic come from one project-local
+[pixi](https://pixi.sh) environment built from [RoboStack](https://robostack.github.io).
+
+```bash
+pixi install                                        # once: creates .pixi/ in the project folder
+tools/get_detector.sh                               # once: YOLOv8n -> models/yolov8n.onnx (Ultralytics, AGPL-3.0)
+```
+
+**One-time mapping.** The SLAM Toolbox pose graph (~410 MB) is too large for the repository. The occupancy map is
+committed, but localization needs the graph, so make it once (a 673 m walk through every corridor and room, about
+35 minutes):
+
+```bash
+./run.sh ros2 launch launch/sim.launch.py bed:=false gui:=false
+./run.sh ros2 launch launch/leader.launch.py mode:=mapping           # second terminal
+./run.sh python task/map_drive.py                                    # third terminal: saves maps/hospital_go2.*
+./stop.sh
+```
+
+**A convoy run**, logged and evaluated:
+
+```bash
+tools/run_mission.sh ct_mri ct_mri_traffic                           # store -> CT -> MRI with people and equipment
+tools/run_mission.sh ward_36 ward_36                                 # two corners to ward 36
+GUI=true RVIZ=true tools/run_mission.sh ward_36 ward_36              # with the Gazebo window and RViz
+PACER=false tools/run_mission.sh ward_36 ward_nopacer                # without the convoy pacer
+SIDE_TAGS=true tools/run_mission.sh ward_36 ward_36_side             # mast with three tags
+```
+
+Each run writes `out/eval/<run>_nav.txt` (localization, path tracking, goals) and `out/eval/<run>_eval.txt` (convoy
+gap, clearances, people, follower statistics). `./stop.sh` stops everything this project started.
+
+| Command | What it does |
+|---|---|
+| `./run.sh python tools/check_map.py` | The SLAM map against the true hospital geometry |
+| `./run.sh python tools/calib_tag.py` | Tag size against distance on the bed's camera (Calc vs Sim) |
+| `REC=true tools/run_mission.sh ct_mri demo` then `./run.sh python tools/render_video.py demo` | Record and render the video |
+| `tools/record_gui_video.sh ward_36 gui_video` | Record the Gazebo and RViz windows during a run and combine them into one video, with the bed's and the Go2's camera views |
+
+`run.sh` runs a command in the pixi environment with CycloneDDS (FastDDS delivered no data between processes on macOS)
+and its own Gazebo partition.
+
+---
+
+## Repository layout
+
+```
+cad/            hospital.json and robot.json from my CAD models (via the autonomous-hospital-bed project)
+description/    Go2 (go2_description + sensor payload + marker mast) and the bed with its follow camera
+worlds/         Gazebo world of the hospital imaging department
+maps/           the Go2's SLAM map (the pose graph is made locally, see above)
+config/         SLAM Toolbox (mapping, localization), Nav2, RViz, video layouts
+launch/         sim.launch.py (Gazebo, both robots, bridges), leader.launch.py (the Go2's stack)
+leader/         the Go2's nodes: KISS-ICP, scan relay, localization, YOLO, wait-and-replan, convoy pacer
+follower/       the AprilTag follower on the bed
+task/           Sport API stand-in, missions, traffic scenario, loggers, recorder, mapping walk
+tools/          run script, Nav2 readiness check, evaluation, calibration, map check, KISS-ICP corridor test, videos
+results/        the output of every evaluated run, the calibration, the map check and the KISS-ICP corridor test
+docs/           HOW_IT_WORKS.md and the images used here
+thirdparty/     Unitree go2_description (BSD-3-Clause)
+```
+
+---
+
+## Limitations
+
+- **Simulation only.** Every result here is from the simulation; the convoy was not run on real hardware.
+- **The map just misses my own strict check.** Every room is mapped and the walls are 4.1 cm from the CAD on
+  average, but 83 % of the map's wall cells are within 10 cm and the check asks for 90 %
+  ([`results/map_check.txt`](results/map_check.txt), [picture](results/map_vs_truth.png)). Most of the rest is a
+  0.18° turn of the whole map about its start point, up to 6 cm at the far end. The MRI room is mapped from its doors
+  only, and what stands behind equipment stays unknown.
+- **The bed trails further than its set point.** The proportional speed law needs an error to make speed, so the bed
+  settles at about 37 px (1.5 m tag to bumper) instead of 44 px (1.1 m).
+- **Sharp turns still cost the tag briefly.** In the turn out of the bed store the tag turns edge-on to the bed's
+  camera, and in two runs it was lost for 2.2–2.3 s before the follower's search found it again. Everywhere else,
+  the two arc corners included, no loss lasted longer than 0.4 s.
+- **Guarded ahead only.** The bed's LiDAR guard and the Go2's YOLO look forward. The scripted people do not react to
+  the robots, and a slow patient passed 1.1 m from the bed's side.
+- **Corners need the arc.** The fix lives in the mission's waypoints. A leader that turns on the spot in a junction
+  still loses its follower, so a real deployment would put the arc into the planner.
+- **Legs and sensors are idealised.** No foot slip or gait dynamics. No depth-camera noise (Gazebo's noise pass
+  crashes on Apple Metal). The LiDAR captures a whole revolution at one instant.
+
+## License
+
+[MIT](LICENSE) for my code. `thirdparty/go2_description` is Unitree's (BSD-3-Clause, its own LICENSE). The YOLOv8n
+weights are not included: `tools/get_detector.sh` downloads and exports them (Ultralytics, AGPL-3.0).

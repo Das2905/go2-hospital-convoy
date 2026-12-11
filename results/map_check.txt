@@ -1,0 +1,5 @@
+map: 1678 x 1409 cells at 0.04 m, 69686 occupied, 3103 m^2 free
+occupied cells vs truth: mean 4.1 cm, 95th pct 16.0 cm, 83.4 % within 10 cm
+corridor walls in the map (recall): 90.6 %
+error by region (mean / 95th pct, cm): x 0-15: 6/20  x 15-30: 4/16  x 30-45: 3/12  x 45-60: 3/12  x 60-75: 2/8
+MAP CHECK FAILED

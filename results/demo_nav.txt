@@ -1,0 +1,15 @@
+Navigation statistics (Sim) — demo, mission ct_mri
+203 s, true path 49.6 m, goal re-sends after a Nav2 abort: 0
+legs: out of the bed store ok 20 s, main corridor west ok 30 s, bed to the CT door ok 60 s, bed to the MRI door ok 62 s
+
+Localization (SLAM Toolbox map pose vs truth):
+  walking  RMS 359 mm, p95 620 mm, max 764 mm  (n 857)
+  standing RMS 287 mm, p95 761 mm, max 762 mm  (n 152)
+  TF lag of the map pose: median 0.04 s, max 0.14 s
+Path tracking (true pose to Nav2's plan, walking): RMS 127 mm, p95 198 mm, max 836 mm
+Goals (true position; arrival = the mission's own localization within 0.35 m; 'through' = a corner-arc point:
+       the next goal is given 1.0 m before it, so the Go2 never reaches it by design):
+   1 world (58.10, 1.00):  19.5 s, at arrival  325 mm, closest   11 mm, re-sends 0
+   2 world (50.00, -0.50):  30.5 s, at arrival  171 mm, closest   17 mm, re-sends 0
+   3 world (34.45, -0.50):  59.8 s, at arrival  151 mm, closest   96 mm, re-sends 0
+   4 world (16.07, -0.50):  62.4 s, at arrival  404 mm, closest  197 mm, re-sends 0
