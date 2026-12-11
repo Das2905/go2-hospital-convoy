@@ -11,9 +11,19 @@ hospital's long corridors. The bed and the hospital come from my
 follows the Go2 with a camera-only AprilTag follower. Simulated in **Gazebo Harmonic** with **ROS 2 Jazzy**,
 **Nav2** and **RViz**.
 
-> **Simulation only.** Every result in this repository comes from the simulation. My real-robot work (a physical
-> Unitree Go2 EDU leading a physical NVIDIA JetBot) is summarised under
-> [Background](#background-the-real-robots-masters-thesis) below.
+> **This repository is a simulation.** Nothing here was run on real robots. My real-hardware work, a physical Unitree
+> Go2 EDU leading a physical NVIDIA JetBot, was my master's thesis; the table below separates the two.
+
+### Real hardware vs this simulation
+
+| | Real hardware: my master's thesis | This repository: simulation |
+|---|---|---|
+| Leader | physical Unitree Go2 EDU with a Hesai XT16 LiDAR, a RealSense D435i and a Jetson Orin NX | simulated Go2 (Unitree's model) with simulated XT16 and D435i |
+| Follower | physical NVIDIA JetBot with one camera | simulated autonomous hospital bed with one camera and a LiDAR guard |
+| Where | indoors, A to B around obstacles | a hospital imaging department in Gazebo Harmonic, built from my CAD |
+| Software | ROS 2 Foxy (Go2) and Humble (Jetson) | ROS 2 Jazzy on macOS; the Go2 nodes are adapted from the thesis code |
+| In this repository | a summary only ([Background](#background-the-real-robots-masters-thesis)) | all code, settings, results and videos |
+| Results | not published here | every number labelled Sim or Calc, measured against Gazebo's true poses |
 
 ![ROS 2 Jazzy](https://img.shields.io/badge/ROS_2-Jazzy-22314E?logo=ros)
 ![Nav2](https://img.shields.io/badge/Nav2-1.3-1A73E8)
@@ -25,6 +35,7 @@ follows the Go2 with a camera-only AprilTag follower. Simulated in **Gazebo Harm
 ![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 ![License: MIT](https://img.shields.io/badge/License-MIT-green)
 
+<p align="center"><b>Simulation</b> (Gazebo Harmonic), not real hardware</p>
 <p align="center">
   <img src="docs/media/demo.gif" width="100%" alt="A nurse steps into the main corridor ahead of the Go2; YOLO finds her, the Go2 stops and waits while the bed holds its distance behind, then the convoy walks on; the bed's camera view with the tag, the Go2's YOLO view, the floor plan, the convoy gap and both speeds are shown beside it">
 </p>
@@ -47,8 +58,8 @@ follows the Go2 with a camera-only AprilTag follower. Simulated in **Gazebo Harm
 ## Background: the real robots (master's thesis)
 
 **Real hardware** · *Master's thesis (2026), FAU Erlangen-Nürnberg, Institute for Factory Automation and Production
-Systems (FAPS)*. Neither its code nor its results are part of this repository: everything below this section is
-simulation.
+Systems (FAPS)*. Its results and settings are not part of this repository, and the Go2 nodes here are adapted from
+its code. Everything after this section is simulation.
 
 In the thesis a sensor-rich quadruped guides a sensor-light robot that follows it by vision alone, with no
 communication between the robots. Built and tested on real hardware: a physical **Unitree Go2 EDU** leading a
@@ -82,7 +93,7 @@ against Gazebo's true poses.
 
 ---
 
-## Sim and Calc
+## Simulation: how numbers are labelled
 
 Every number says where it comes from:
 
@@ -91,7 +102,7 @@ Every number says where it comes from:
 | **Sim** | Measured in this simulation against Gazebo's true poses, which no robot reads. |
 | **Calc** | Computed, e.g. a tag's size in pixels from the camera's focal length. |
 
-## Results
+## Simulation results
 
 Four logged convoy runs (`tools/run_mission.sh`; every run's output is in [`results/`](results)), 49–62 m each, with people and equipment in all but the
 first:
@@ -140,7 +151,7 @@ on this bed.
 
 ---
 
-## How it works
+## How the simulation works
 
 ```
                     Go2 (leader)                                                bed (follower)
@@ -251,7 +262,7 @@ thirdparty/     Unitree go2_description (BSD-3-Clause)
 
 ---
 
-## Limitations
+## Limitations of the simulation
 
 - **Simulation only.** Every result here is from the simulation; the convoy was not run on real hardware.
 - **The map just misses my own strict check.** Every room is mapped and the walls are 4.1 cm from the CAD on
