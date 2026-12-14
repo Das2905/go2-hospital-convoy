@@ -15,7 +15,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "meshes")
 TAG_FACE_Z_MM = 15.0          # in the STEP: the tag face is the plate's +z face at z = 15 mm
 PLATE_CX_MM = 31.58           # plate centre across (STEP x: -43.42 .. 106.58)
-TAG_CY_MM = 92.0              # tag centre height above the clip's underside (STEP y; drawing GM-100-B)
+TAG_CY_MM = 92.0              # tag centre height above the clip's underside (STEP y, from the mast CAD)
 
 
 def mast(step_path):
