@@ -8,8 +8,8 @@ A Unitree Go2 walks ahead through a hospital imaging department and an autonomou
 steering only by an AprilTag on the Go2's back. The two robots share no link: the bed sees the tag, and the Go2
 sees the bed in its LiDAR.
 
-The Go2 side is adapted from my earlier work on a physical Go2 and set up here for a hospital's long corridors. The
-bed is the autonomous hospital bed from my earlier project, and it follows the Go2 with a camera-only AprilTag
+The Go2 side is adapted from my master's thesis work on a physical Go2 and set up here for a hospital's long corridors. The
+bed is the one from my autonomous hospital bed project, and it follows the Go2 with a camera-only AprilTag
 follower.
 
 Every number in this repository carries one of two labels:
