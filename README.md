@@ -17,7 +17,7 @@ I first tested this approach with a real Go2 and JetBot during my master’s the
 | Where | indoors, A to B around obstacles | a hospital imaging department in Gazebo Harmonic, built from my CAD |
 | Software | ROS 2 Foxy (Go2) and Humble (Jetson) | ROS 2 Jazzy on macOS; the Go2 nodes are adapted from the thesis code |
 | In this repository | a summary only ([Background](#background-the-real-robots-masters-thesis)) | all code, settings, results and videos |
-| Results | not published here | every number labelled Sim or Calc, measured against Gazebo's true poses |
+| Results | summary below, raw data excluded | every number labelled Sim or Calc, measured against Gazebo's true poses |
 
 ![ROS 2 Jazzy](https://img.shields.io/badge/ROS_2-Jazzy-22314E?logo=ros)
 ![Nav2](https://img.shields.io/badge/Nav2-1.3-1A73E8)
@@ -51,9 +51,9 @@ I first tested this approach with a real Go2 and JetBot during my master’s the
 
 ## Background: the real robots (master's thesis)
 
-**Real hardware** · *Master's thesis (2026), FAU Erlangen-Nürnberg, Institute for Factory Automation and Production
-Systems (FAPS)*. Its results and settings are not part of this repository, and the Go2 nodes here are adapted from
-its code. Everything after this section is simulation.
+**Real hardware** · Master’s thesis at Siemens Healthineers for FAU Erlangen-Nürnberg, November 2025 – August 2026.
+
+I built a 95 g clip-on mast and redesigned the AprilTag and its mount. Together with image preprocessing, those changes raised detection from 4% to 88% across 250 frames. The JetBot held an average tag size of 43.6 px against a 44 px target (standard deviation 3.3 px). The [hardware case study](https://das2905.github.io/projects/go2-leader-follower.html) covers those tests. This repository contains the adapted simulation code and logs.
 
 In the thesis a sensor-rich quadruped guides a sensor-light robot that follows it by vision alone, with no
 communication between the robots. Built and tested on real hardware: a physical **Unitree Go2 EDU** leading a
@@ -258,7 +258,7 @@ thirdparty/     Unitree go2_description (BSD-3-Clause)
 
 ## Limitations of the simulation
 
-- **Simulation only.** Every result here is from the simulation; the convoy was not run on real hardware.
+- **Simulation only.** All hospital convoy results come from Gazebo. The physical follower was a JetBot.
 - **The map just misses my own strict check.** Every room is mapped and the walls are 4.1 cm from the CAD on
   average, but 83 % of the map's wall cells are within 10 cm and the check asks for 90 %
   ([`results/map_check.txt`](results/map_check.txt), [picture](results/map_vs_truth.png)). Most of the rest is a
