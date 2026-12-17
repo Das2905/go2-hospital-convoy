@@ -1,18 +1,12 @@
-# Go2 Hospital Convoy: a Quadruped Leads an Autonomous Hospital Bed by AprilTag
+# Go2 hospital convoy · Following a quadruped by camera
 
-**A Unitree Go2 walks through a hospital imaging department on a LiDAR map, and an autonomous hospital bed follows
-it by watching an AprilTag on the Go2's back. The robots share no link: the bed sees only the tag, and the Go2 sees
-only the bed in its LiDAR. The Go2 stops for people in its path and waits for the bed if it falls behind.**
+**The simulated hospital bed completed all 18 route legs across four Gazebo runs.** AprilTag detection ranged from 98.7% to 100% across the four runs.
 
-The Go2 runs a navigation stack adapted from my master's thesis work on a physical Go2 (KISS-ICP, SLAM Toolbox,
-Nav2, YOLO wait-and-replan; see [Background](#background-the-real-robots-masters-thesis)), set up here for a
-hospital's long corridors. The bed and the hospital come from my
-[autonomous hospital bed](https://github.com/Das2905/autonomous-hospital-bed) project and my CAD models. The bed
-follows the Go2 with a camera-only AprilTag follower. Simulated in **Gazebo Harmonic** with **ROS 2 Jazzy**,
-**Nav2** and **RViz**.
+The Go2 navigates with LiDAR and Nav2. The bed steers from the tag’s position and adjusts speed from its apparent size. The robots exchange no messages, so the Go2 uses its own LiDAR to check whether the bed has fallen behind.
 
-> **This repository is a simulation.** Nothing here was run on real robots. My real-hardware work, a physical Unitree
-> Go2 EDU leading a physical NVIDIA JetBot, was my master's thesis; the table below separates the two.
+I first tested this approach with a real Go2 and JetBot during my master’s thesis. For this ROS 2 Jazzy simulation, I replaced the JetBot with my [autonomous hospital bed](https://github.com/Das2905/autonomous-hospital-bed) and added corridor traffic.
+
+[Simulation results](#simulation-results) · [How the simulation works](#how-the-simulation-works) · [Run it](#run-it) · [Real robots](https://das2905.github.io/projects/go2-leader-follower.html) · [Convoy simulation](https://das2905.github.io/projects/go2-convoy.html) · [All projects](https://github.com/Das2905)
 
 ### Real hardware vs this simulation
 
