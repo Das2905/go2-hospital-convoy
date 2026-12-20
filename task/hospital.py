@@ -53,7 +53,7 @@ def clearance(x, y, yaw, footprint=None):
     person box cutting the LiDAR plane; -0.01 when they overlap."""
     import numpy as np
     if footprint is None:
-        sys_path = os.path.join(ROOT, "description")
+        sys_path = os.path.join(ROOT, "description", "bed")              # description/bed/urdf.py
         import sys
         if sys_path not in sys.path: sys.path.insert(0, sys_path)
         from urdf import FOOTPRINT as footprint
