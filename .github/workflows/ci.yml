@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   test:
-    name: Lint and unit tests (Python ${{ matrix.python }})
+    name: Python lint and unit tests (${{ matrix.python }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -34,3 +34,33 @@ jobs:
 
       - name: Unit tests
         run: pytest -v
+
+  ros2:
+    name: C++ ROS 2 node (Jazzy, colcon build and test)
+    runs-on: ubuntu-24.04
+    container: ros:jazzy-ros-base
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies (rosdep)
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends python3-colcon-common-extensions
+          rosdep update --rosdistro jazzy
+          rosdep install --from-paths ws/src --ignore-src --rosdistro jazzy -y
+
+      - name: Build
+        working-directory: ws
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          colcon build --event-handlers console_direct+ --cmake-args -DCMAKE_BUILD_TYPE=Release
+
+      - name: Unit tests (GoogleTest)
+        working-directory: ws
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          colcon test --event-handlers console_direct+
+          colcon test-result --verbose

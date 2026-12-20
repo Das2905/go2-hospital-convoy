@@ -250,6 +250,26 @@ pytest
 
 The tests check the code's logic. They do not replace the Gazebo runs above, which test the full system.
 
+### C++ port of the follower's camera front-end
+
+`ws/src/tag_preprocess` is a C++17 ROS 2 package (`rclcpp`, OpenCV, the AprilTag 3 C library) that ports the bed
+follower's camera front-end: grayscale conversion, optional CLAHE, tag36h11 detection with the same detector settings,
+the adaptive-threshold fallback (Gaussian, 11 px block, C = 2) and tag-ID filtering (centre tag first, side tags with
+the 85 px aim shift). The node publishes the chosen tag as `vision_msgs/Detection2DArray` on `/tag_preprocess/target`
+(aim point, tag width in px, tag ID, raw or adaptive) and the image it was found in on `/tag_preprocess/image`.
+
+The results above come from the Python follower (`follower/bed_follower.py`). The C++ node runs next to it and does
+not drive the bed. GoogleTest tests cover the preprocessing, tag selection, fallback logic and detector on rendered
+tags. Test vectors generated from `follower_law.py` (`tests/test_cpp_parity.py`) keep the tag size and tag selection
+in step with the Python follower. CI builds and tests the package with colcon in a ROS 2 Jazzy container.
+
+```bash
+./run.sh bash -c "cd ws && colcon build && colcon test && colcon test-result --verbose"
+./run.sh bash -c "source ws/install/setup.bash && ros2 run tag_preprocess tag_preprocess_node --ros-args -p use_sim_time:=true"
+```
+
+On macOS the build uses the Xcode Command Line Tools compiler (`xcode-select --install`).
+
 ---
 
 ## Repository layout
@@ -263,6 +283,7 @@ config/         SLAM Toolbox (mapping, localization), Nav2, RViz, video layouts
 launch/         sim.launch.py (Gazebo, both robots, bridges), leader.launch.py (the Go2's stack)
 leader/         the Go2's nodes: KISS-ICP, scan relay, localization, YOLO, wait-and-replan, convoy pacer
 follower/       the AprilTag follower on the bed (control law in follower_law.py, ROS-free)
+ws/src/         tag_preprocess: C++ ROS 2 port of the follower's camera front-end (GoogleTest, colcon)
 task/           Sport API stand-in, missions, traffic scenario, loggers, recorder, mapping walk
 tools/          run script, Nav2 readiness check, evaluation, calibration, map check, KISS-ICP corridor test, videos
 results/        the output of every evaluated run, the calibration, the map check and the KISS-ICP corridor test
