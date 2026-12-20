@@ -1,7 +1,8 @@
 """Test vectors shared with the C++ port (ws/src/tag_preprocess/test/test_parity.cpp).
 
-The vectors are inputs plus the Python follower law's results (follower/follower_law.py). This test fails if the
-committed file no longer matches the Python law, so the two implementations cannot drift apart silently.
+The vectors are inputs plus the Python follower law's results (follower/follower_law.py). This test recomputes every
+committed row with the Python law and fails if a result differs, so the two implementations cannot drift apart
+silently. (It does not regenerate the file: the random inputs differ in the last bits between platforms.)
 After changing the tag size or tag selection in follower_law.py, regenerate them:
 
     python tests/test_cpp_parity.py --write
@@ -13,6 +14,7 @@ import sys
 from types import SimpleNamespace
 
 import numpy as np
+import pytest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "follower"))
@@ -52,13 +54,34 @@ def generate():
     return out.getvalue()
 
 
-def test_vectors_match_the_python_follower_law():
+def committed(kind):
     with open(VECTORS, newline="") as f:
-        assert f.read() == generate(), "run: python tests/test_cpp_parity.py --write"
+        return [r for r in csv.reader(line for line in f if not line.startswith("#")) if r and r[0] == kind]
+
+
+def test_tag_widths_match_the_python_follower_law():
+    rows = committed("width")
+    assert len(rows) >= 100
+    for r in rows:
+        quad = np.array([float(v) for v in r[1:9]]).reshape(4, 2)
+        assert law.tag_width(quad) == pytest.approx(float(r[9]), rel=1e-12), r
+
+
+def test_tag_selection_matches_the_python_follower_law():
+    rows = committed("select")
+    assert len(rows) >= 100
+    for r in rows:
+        ids = [int(i) for i in r[1].split(";")] if r[1] else []
+        cxs = [float(x) for x in r[2].split(";")] if r[2] else []
+        target, shift = law.select_target_tag([SimpleNamespace(tag_id=i, center=(x, 0.0)) for i, x in zip(ids, cxs)])
+        if int(r[3]) < 0:
+            assert target is None, r
+        else:
+            assert (target.tag_id, target.center[0], shift) == (int(r[3]), float(r[4]), float(r[5])), r
 
 
 def test_vectors_cover_every_selection_case():
-    rows = [r for r in csv.reader(io.StringIO(generate())) if r and r[0] == "select"]
+    rows = committed("select")
     assert {int(r[3]) for r in rows} == {-1, 0, 1, 2}
     assert any(len(r[1].split(";")) != len(set(r[1].split(";"))) for r in rows if r[1])   # repeated IDs
 
