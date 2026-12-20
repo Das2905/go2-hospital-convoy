@@ -1,5 +1,7 @@
 # Go2 hospital convoy · Following a quadruped by camera
 
+[![CI](https://github.com/Das2905/go2-hospital-convoy/actions/workflows/ci.yml/badge.svg)](https://github.com/Das2905/go2-hospital-convoy/actions/workflows/ci.yml)
+
 **The simulated hospital bed completed all 18 route legs across four Gazebo runs.** AprilTag detection ranged from 98.7% to 100% across the four runs.
 
 The Go2 navigates with LiDAR and Nav2. The bed steers from the tag’s position and adjusts speed from its apparent size. The robots exchange no messages, so the Go2 uses its own LiDAR to check whether the bed has fallen behind.
@@ -234,6 +236,20 @@ gap, clearances, people, follower statistics). `./stop.sh` stops everything this
 `run.sh` runs a command in the pixi environment with CycloneDDS (FastDDS delivered no data between processes on macOS)
 and its own Gazebo partition.
 
+## Tests
+
+Unit tests cover the parts that do not need ROS 2 or Gazebo: the follower law (tag choice, tag size, speed and
+steering, `follower/follower_law.py`), the hospital frames, bed clearance and parking poses on the real CAD
+(`task/hospital.py`), and the gap geometry used by the convoy evaluation (`tools/eval_convoy.py`). GitHub Actions runs
+them with a lint check on every push and pull request.
+
+```bash
+pip install -r tests/requirements.txt
+pytest
+```
+
+The tests check the code's logic. They do not replace the Gazebo runs above, which test the full system.
+
 ---
 
 ## Repository layout
@@ -246,11 +262,12 @@ maps/           the Go2's SLAM map (the pose graph is made locally, see above)
 config/         SLAM Toolbox (mapping, localization), Nav2, RViz, video layouts
 launch/         sim.launch.py (Gazebo, both robots, bridges), leader.launch.py (the Go2's stack)
 leader/         the Go2's nodes: KISS-ICP, scan relay, localization, YOLO, wait-and-replan, convoy pacer
-follower/       the AprilTag follower on the bed
+follower/       the AprilTag follower on the bed (control law in follower_law.py, ROS-free)
 task/           Sport API stand-in, missions, traffic scenario, loggers, recorder, mapping walk
 tools/          run script, Nav2 readiness check, evaluation, calibration, map check, KISS-ICP corridor test, videos
 results/        the output of every evaluated run, the calibration, the map check and the KISS-ICP corridor test
 docs/           HOW_IT_WORKS.md and the images used here
+tests/          unit tests (pytest), run by GitHub Actions (.github/workflows/ci.yml)
 thirdparty/     Unitree go2_description (BSD-3-Clause)
 ```
 
