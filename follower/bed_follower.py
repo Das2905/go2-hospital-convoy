@@ -35,56 +35,18 @@ from sensor_msgs.msg import CameraInfo, Image, LaserScan
 from std_msgs.msg import String
 from pupil_apriltags import Detector
 
-# ---------------- follower law ----------------
-CAM_W, CAM_H = 640, 480
-CENTER_TAG_ID, LEFT_TAG_ID, RIGHT_TAG_ID = 0, 1, 2
-TRACK_TAG_IDS = (CENTER_TAG_ID, LEFT_TAG_ID, RIGHT_TAG_ID)
-SIDE_TAG_CENTER_OFFSET_PX = 85.0
-TARGET_WIDTH = 44
-WIDTH_TOO_CLOSE = 79
-DETECT_ADAPTIVE_FALLBACK = True
-STEER_GAIN_NORMAL, STEER_GAIN_EDGE = 0.25, 0.55
-MAX_STEER, EDGE_OFFSET, EDGE_SPEED_SCALE = 0.18, 0.30, 0.65
-STEER_DEADBAND, LAST_DIR_OFFSET = 0.12, 0.10
-MAX_FORWARD_SPEED, MIN_TRACK_SPEED = 0.52, 0.12
-LOST_SEARCH_S, COAST_TURN_RATE, COAST_FORWARD_RATE = 0.35, 0.08, 0.06
+# ---------------- follower law (follower/follower_law.py, ROS-free and unit-tested) ----------------
+from follower_law import (  # noqa: E402,F401  (re-exported for tools/calib_tag.py and tools/render_video.py)
+    CAM_W, CAM_H, CENTER_TAG_ID, LEFT_TAG_ID, RIGHT_TAG_ID, TRACK_TAG_IDS, SIDE_TAG_CENTER_OFFSET_PX,
+    TARGET_WIDTH, WIDTH_TOO_CLOSE, DETECT_ADAPTIVE_FALLBACK, LAST_DIR_OFFSET,
+    LOST_SEARCH_S, COAST_TURN_RATE, COAST_FORWARD_RATE,
+    select_target_tag, tag_width, speed_from_width, steer_from_offset, wheel_commands)
 # ---------------- bed ----------------
 K_V, TRACK = 0.9, 0.82
 TAG_SIZE = 0.12
 SEARCH_RATE, SEARCH_MAX_RAD = 0.25, math.pi / 2
 GUARD_DIST, GUARD_HALF_W = 0.45, 0.58
 BED_FRONT = 1.07
-
-
-def select_target_tag(results):
-    """Centre tag first, then a side tag with the aim shifted to the leader's centre line."""
-    visible = {tag.tag_id: tag for tag in results if tag.tag_id in TRACK_TAG_IDS}
-    if CENTER_TAG_ID in visible:
-        return visible[CENTER_TAG_ID], 0.0
-    if LEFT_TAG_ID in visible:
-        return visible[LEFT_TAG_ID], SIDE_TAG_CENTER_OFFSET_PX
-    if RIGHT_TAG_ID in visible:
-        return visible[RIGHT_TAG_ID], -SIDE_TAG_CENTER_OFFSET_PX
-    return None, 0.0
-
-
-def tag_width(c):
-    """Tag size: sqrt of the corner quadrilateral's area (shoelace)."""
-    area = 0.5 * abs((c[0, 0] * c[1, 1] - c[1, 0] * c[0, 1]) + (c[1, 0] * c[2, 1] - c[2, 0] * c[1, 1])
-                     + (c[2, 0] * c[3, 1] - c[3, 0] * c[2, 1]) + (c[3, 0] * c[0, 1] - c[0, 0] * c[3, 1]))
-    return float(np.sqrt(area))
-
-
-def speed_from_width(w):
-    """Forward speed from the tag size (44 px set point)."""
-    if w >= WIDTH_TOO_CLOSE:
-        return -0.12
-    if w >= TARGET_WIDTH:
-        return 0.0
-    if w < 27:
-        return MAX_FORWARD_SPEED
-    gap = (TARGET_WIDTH - w) / max(TARGET_WIDTH - 27, 1)
-    return MIN_TRACK_SPEED + gap * (MAX_FORWARD_SPEED - MIN_TRACK_SPEED)
 
 
 class BedFollower(Node):
@@ -159,16 +121,9 @@ class BedFollower(Node):
             self.locked = True; self.search_turned = 0.0
             self.last_dir = 0.0 if abs(offset) <= LAST_DIR_OFFSET else (1.0 if offset > 0 else -1.0)
             self.last_seen = now
-            if abs(offset) < STEER_DEADBAND:
-                steer, scale, state = 0.0, 1.0, "OBS"
-            elif abs(offset) > EDGE_OFFSET:
-                steer, scale, state = max(min(STEER_GAIN_EDGE * offset, MAX_STEER), -MAX_STEER), EDGE_SPEED_SCALE, "OBS-EDGE"
-            else:
-                steer, scale, state = max(min(STEER_GAIN_NORMAL * offset, MAX_STEER), -MAX_STEER), 1.0, "OBS"
+            steer, scale, state = steer_from_offset(offset)
             speed = speed_from_width(w) * scale
-            L = max(min(speed + steer, 1.0), -0.3); R = max(min(speed - steer, 1.0), -0.3)
-            if speed >= 0.0:
-                L, R = max(L, 0.0), max(R, 0.0)
+            L, R = wheel_commands(speed, steer)
         else:
             lost = (now - self.last_seen) if self.locked else 999.0
             if self.locked and lost < LOST_SEARCH_S:

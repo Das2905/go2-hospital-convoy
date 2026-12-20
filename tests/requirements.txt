@@ -1,0 +1,6 @@
+# What the unit tests need. They do not need ROS 2 or Gazebo (the full stack comes from pixi.toml).
+numpy
+scipy
+opencv-python-headless
+pytest
+ruff
