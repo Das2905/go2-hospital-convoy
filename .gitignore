@@ -48,3 +48,4 @@ maps/*.data
 
 # YOLO weights (Ultralytics, AGPL-3.0): made by tools/get_detector.sh, not committed
 /models/
+!docs/media/real/*.mp4
