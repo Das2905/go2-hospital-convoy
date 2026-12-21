@@ -2,7 +2,7 @@
 
 > **This document describes the simulation.** Nothing in it was run on real robots. My real-hardware work (a
 > physical Unitree Go2 EDU leading a physical NVIDIA JetBot, my master's thesis) is summarised in the
-> [README](../README.md#background-the-real-robots-masters-thesis).
+> [README](../README.md#real-hardware-masters-thesis).
 
 A Unitree Go2 walks ahead through a hospital imaging department and an autonomous hospital bed follows it,
 steering only by an AprilTag on the Go2's back. The two robots share no link: the bed sees the tag, and the Go2

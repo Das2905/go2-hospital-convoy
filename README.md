@@ -6,9 +6,9 @@
 
 The Go2 navigates with LiDAR and Nav2. The bed steers from the tag’s position and adjusts speed from its apparent size. The robots exchange no messages, so the Go2 uses its own LiDAR to check whether the bed has fallen behind.
 
-I first tested this approach with a real Go2 and JetBot during my master’s thesis. For this ROS 2 Jazzy simulation, I replaced the JetBot with my [autonomous hospital bed](https://github.com/Das2905/autonomous-hospital-bed) and added corridor traffic.
+In my master’s thesis I built this approach in simulation first and then tested it on a real Go2 leading a real JetBot ([what changed on the real robots, the problems and the videos](#real-hardware-masters-thesis)). This repository is the simulation side, taken into a hospital: I replaced the JetBot with my [autonomous hospital bed](https://github.com/Das2905/autonomous-hospital-bed) and added corridor traffic. The real-robot code is not published here.
 
-[Simulation results](#simulation-results) · [How the simulation works](#how-the-simulation-works) · [Run it](#run-it) · [Real robots](https://das2905.github.io/projects/go2-leader-follower.html) · [Convoy simulation](https://das2905.github.io/projects/go2-convoy.html) · [All projects](https://github.com/Das2905)
+[Simulation results](#simulation-results) · [How the simulation works](#how-the-simulation-works) · [Run it](#run-it) · [Real robots and videos](#real-hardware-masters-thesis) · [Convoy simulation](https://das2905.github.io/projects/go2-convoy.html) · [All projects](https://github.com/Das2905)
 
 ### Real hardware vs this simulation
 
@@ -16,10 +16,10 @@ I first tested this approach with a real Go2 and JetBot during my master’s the
 |---|---|---|
 | Leader | physical Unitree Go2 EDU with a Hesai XT16 LiDAR, a RealSense D435i and a Jetson Orin NX | simulated Go2 (Unitree's model) with simulated XT16 and D435i |
 | Follower | physical NVIDIA JetBot with one camera | simulated autonomous hospital bed with one camera and a LiDAR guard |
-| Where | indoors, A to B around obstacles | a hospital imaging department in Gazebo Harmonic, built from my CAD |
-| Software | ROS 2 Foxy (Go2) and Humble (Jetson) | ROS 2 Jazzy on macOS; the Go2 nodes are adapted from the thesis code |
-| In this repository | a summary only ([Background](#background-the-real-robots-masters-thesis)) | all code, settings, results and videos |
-| Results | summary below, raw data excluded | every number labelled Sim or Calc, measured against Gazebo's true poses |
+| Where | an office, A to B around chairs and furniture | a hospital imaging department in Gazebo Harmonic, built from my CAD |
+| Software | ROS 2 Foxy (Go2) and Humble (Jetson), three computers over the network | ROS 2 Jazzy on one Mac; the Go2 nodes are adapted from the thesis code |
+| In this repository | a summary, the problems I solved and videos ([Real hardware](#real-hardware-masters-thesis)); no hardware code | all code, settings, results and videos |
+| Results | labelled **Real**, raw data excluded | every number labelled Sim or Calc, measured against Gazebo's true poses |
 
 ![ROS 2 Jazzy](https://img.shields.io/badge/ROS_2-Jazzy-22314E?logo=ros)
 ![Nav2](https://img.shields.io/badge/Nav2-1.3-1A73E8)
@@ -51,45 +51,108 @@ I first tested this approach with a real Go2 and JetBot during my master’s the
 
 ---
 
-## Background: the real robots (master's thesis)
+## Real hardware (master's thesis)
 
 **Real hardware** · Master’s thesis for FAU Erlangen-Nürnberg, carried out in industry, November 2025 – August 2026.
+Every number in this section is labelled **Real**: measured on the physical robots. The code that ran on them is
+not in this repository; only what I did and what I learned is described here.
 
-I built a 95 g clip-on mast and redesigned the AprilTag and its mount. Together with image preprocessing, those changes raised detection from 4% to 88% across 250 frames. The JetBot held an average tag size of 43.6 px against a 44 px target (standard deviation 3.3 px). The [hardware case study](https://das2905.github.io/projects/go2-leader-follower.html) covers those tests. This repository contains the adapted simulation code and logs.
+### What I did
 
 In the thesis a sensor-rich quadruped guides a sensor-light robot that follows it by vision alone, with no
-communication between the robots. Built and tested on real hardware: a physical **Unitree Go2 EDU** leading a
-physical **NVIDIA JetBot**.
+communication between the robots. I worked simulation first: the Go2's navigation stack and the follower law were
+built and checked in Gazebo, then moved onto a physical **Unitree Go2 EDU** leading a physical **NVIDIA JetBot**.
 
 **Leader: Unitree Go2 EDU**
-- Designed the sensor mount and the AprilTag marker in Fusion 360 and 3D-printed them; wired a Hesai XT16 LiDAR,
-  a RealSense D435i and a Jetson Orin NX, and checked payload and centre of gravity.
+- Designed the sensor mount and a 95 g clip-on AprilTag mast in Fusion 360 and 3D-printed them; wired a Hesai XT16
+  LiDAR, a RealSense D435i and a Jetson Orin NX, and checked payload and centre of gravity.
 - Built the mapping and navigation pipeline in ROS 2: KISS-ICP LiDAR odometry, SLAM Toolbox (mapping and
   localization), Nav2 with NavFn (A*) and Regulated Pure Pursuit, layered costmaps from LiDAR and depth.
 - People detection: YOLOv8n on the Jetson GPU turns detections plus depth into 3D obstacles for the costmaps;
-  a wait-and-replan node stops the robot when a person blocks its path, waits, then replans.
-- Auto-localization: scan-to-map matching sets the start pose by itself and turns the robot when the match is
-  ambiguous, so no manual pose setting is needed.
+  a wait-and-replan node stops the robot when a person blocks its path, waits 5 s, then replans.
+- Auto-localization: scan-to-map matching sets the start pose by itself.
 - A bridge from Nav2's velocity commands to the Go2's Sport API.
 
 **Follower: NVIDIA JetBot (one camera, nothing else)**
-- Follows the AprilTag on the Go2's back: speed from the tag's size, steering from its position in the image,
-  with deadbands, forward-only motion and a stop when the tag is lost.
-- Made tag detection reliable through a marker redesign and image preprocessing.
+- Follows the AprilTag on the Go2's back: speed from the tag's size (44 px set point), steering from its position in
+  the image, with deadbands, forward-only motion and a stop when the tag is lost.
 
 **Integration and testing**
-- Networking between the robot, the Jetson and a workstation (WSL2, CycloneDDS, QoS across ROS 2 Foxy and
-  Humble); remote access and visualisation (RViz2, Foxglove); Docker.
-- Tested the real Go2 and the real JetBot together indoors, from A to B around obstacles, and documented the
-  limits: tag loss in sharp turns, no obstacle avoidance on the follower, few test runs.
+- Networking between the robot, the Jetson and a workstation; remote visualisation (RViz2, Foxglove); Docker.
+- Tested the real Go2 and the real JetBot together in an office: mapping, localization, Nav2 goals, walking around
+  furniture, and leader-follower runs.
 
-**What this simulation adds:** a hospital instead of a lab, an autonomous hospital bed instead of the JetBot,
+### How the real robots differ from the simulation
+
+| | Simulation | Real robots (thesis) |
+|---|---|---|
+| Walking | legs animated, body moved by a velocity controller; no foot slip or gait shake | a real trot: the body rolls, pitches and bounces, and the vibration reaches every sensor and connector |
+| Sensors | ideal: mounted exactly where the model says, no noise, a LiDAR sweep taken in one instant | mounting errors, a LiDAR driver with its own axis convention, camera noise, real lighting on the tag |
+| Tag detection | the tag is seen almost always (98.7–100 %, Sim) | 4 % of 250 frames with the first marker; 88 % only after a redesign and image preprocessing |
+| Computers | one machine, one ROS 2 version | three computers (Go2, Jetson, workstation) and two ROS 2 versions talking over the network |
+| Moving the Go2 | a stand-in for the Sport API | the Go2's real Sport API, its gait's minimum speeds and its lag |
+| Start pose | known | unknown: the robot has to find itself on the saved map |
+| Sharp turns | fixed with arc corners, a search turn, a three-tag mast and the convoy pacer | the tag turned out of the follower's view; one manual recovery |
+| Measuring | Gazebo's true poses | the robots' own logs; no ground truth |
+
+### Problems on the real robots and how I solved them
+
+| Problem on the real robot | How I solved it | Result (Real) |
+|---|---|---|
+| Vibration from the Go2's trot caused sensor drop-outs while it walked | Rugged connectors and power and data cables re-routed with strain relief | no drop-outs in the later walking tests |
+| LiDAR scans were turned 90° against the robot's body, and the camera view did not line up with the map | Corrected the LiDAR's yaw in its driver (Y-forward to X-forward), adjusted the camera mount and measured every sensor again from `base_link` as static transforms | scans and camera aligned with the map |
+| The follower found the first marker in only 4 % of 250 frames | Redesigned the marker (size, material, contrast, mounting) on a stiff 95 g mast, and added CLAHE, adaptive thresholding and a tag-ID filter to the follower's camera | 88 % of 250 frames |
+| Three computers on two ROS 2 versions (Foxy on the Go2, Humble on the Jetson, a WSL2 workstation) had to work as one system | CycloneDDS on all three with matched QoS settings; RViz2 and Foxglove for remote viewing; Docker for deployment | one ROS 2 graph across the three computers |
+| Nav2 sends velocity commands, but the Go2 only accepts Sport API requests | Wrote a bridge from Nav2's `cmd_vel` to the Sport API | every Nav2 goal reached; longest global plan 2.1 ms |
+| Navigation needs the Go2's start pose on the saved map | Scan-to-map auto-localization that sets the pose itself and turns the robot when the match is ambiguous | no manual pose setting; 1.3 % map error on the room's diagonal |
+| Chairs and people in the Go2's path | YOLOv8n with depth puts them into the costmaps; the wait-and-replan node stops, waits 5 s and replans | 0.89 m closest clearance to furniture |
+| In a sharp turn the tag left the JetBot's view, and the follower stopped | Not solved on the hardware: documented, and taken into the simulation | 83.0 % of frames in the two-goal run (94.7 % without the one manual recovery); gap held at 43.6 px against 44 px (σ 3.3 px) |
+
+The last problem is why this simulation exists in its current form. Here the Go2 walks corners as 4 m arcs, the
+follower searches after a loss, the mast can carry three tags, and the Go2 waits for the bed with its own LiDAR
+(the convoy pacer). With the three-tag mast the bed never lost the tag on the ward route (Sim).
+
+### Videos from the real robots
+
+All clips are **Real**: the physical Go2 and JetBot in the office, or RViz recordings from the real robot's sensors.
+The previews are sped up; click one for the full video.
+
+<table>
+  <tr>
+    <td width="50%"><a href="docs/media/real/go2_leader_real.mp4"><img src="docs/media/real/go2_leader_real.gif" alt="Real: the JetBot follows the AprilTag on the real Go2's mast with its single camera, with no network link between the robots"></a></td>
+    <td width="50%"><a href="docs/media/real/go2_rviz_real.mp4"><img src="docs/media/real/go2_rviz_real.gif" alt="Real: RViz shows the saved office map and the Go2's localized pose next to the camera view of the real Go2 walking the same route"></a></td>
+  </tr>
+  <tr>
+    <td align="center"><sub><b>Real</b> · Leader-follower run: the JetBot follows the tag (0:28)</sub></td>
+    <td align="center"><sub><b>Real</b> · Live map next to the real Go2 (0:25)</sub></td>
+  </tr>
+  <tr>
+    <td><a href="docs/media/real/go2_obstacle_real.mp4"><img src="docs/media/real/go2_obstacle_real.gif" alt="Real: Nav2 plans around a chair and the Go2 walks around it"></a></td>
+    <td><a href="docs/media/real/go2_slam_real.mp4"><img src="docs/media/real/go2_slam_real.gif" alt="Real: SLAM Toolbox builds the office map from the real Go2's XT16 LiDAR, shown in RViz at 4x speed"></a></td>
+  </tr>
+  <tr>
+    <td align="center"><sub><b>Real</b> · The Go2 walks around a chair (0:25)</sub></td>
+    <td align="center"><sub><b>Real</b> · Mapping the office with SLAM Toolbox (0:34, 4×)</sub></td>
+  </tr>
+  <tr>
+    <td><a href="docs/media/real/go2_autoloc_real.mp4"><img src="docs/media/real/go2_autoloc_real.gif" alt="Real: the real robot's scan is matched to the saved map before navigation starts, shown in RViz at 4x speed"></a></td>
+    <td><a href="docs/media/real/go2_planning_real.mp4"><img src="docs/media/real/go2_planning_real.gif" alt="Real: Nav2 goals sent to the real Go2, with the global plan and the driven path in RViz"></a></td>
+  </tr>
+  <tr>
+    <td align="center"><sub><b>Real</b> · Auto-localization on the saved map (0:38, 4×)</sub></td>
+    <td align="center"><sub><b>Real</b> · Nav2 goals on the office map (0:41)</sub></td>
+  </tr>
+</table>
+
+More photos and plots from the hardware tests: [hardware case study](https://das2905.github.io/projects/go2-leader-follower.html).
+
+**What this simulation adds:** a hospital instead of an office, an autonomous hospital bed instead of the JetBot,
 corridor-length settings for KISS-ICP and SLAM Toolbox, the convoy pacer and arc corners, and logged runs measured
 against Gazebo's true poses.
 
 ---
 
-## Simulation: how numbers are labelled
+## How numbers are labelled
 
 Every number says where it comes from:
 
@@ -97,6 +160,7 @@ Every number says where it comes from:
 |---|---|
 | **Sim** | Measured in this simulation against Gazebo's true poses, which no robot reads. |
 | **Calc** | Computed, e.g. a tag's size in pixels from the camera's focal length. |
+| **Real** | Measured on the physical robots in the thesis; used only in [Real hardware](#real-hardware-masters-thesis). |
 
 ## Simulation results
 
